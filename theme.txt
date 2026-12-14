@@ -1,0 +1,33 @@
+desktop-color: "#222226"
+title-text: ""
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
+
++ image {
+    left = 50%-154
+    top = 35%-154
+    file = "throbber.png"
+}
+
++ boot_menu {
+    left = 50%-360
+    top = 35%+220
+    width = 720
+    height = 190
+
+    item_font = "GNU Unifont Regular 16"
+    item_color = "#ffffff"
+    selected_item_color = "#fbbd4e"
+    item_height = 36
+    item_padding = 16
+    item_spacing = 8
+}
+
++ image {
+    left = 50%-167
+    top = 96%-52
+    file = "watermark.png"
+}

@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/vanilla-os/pico:dev
+      volumes:
+        - /proc:/proc
+        - /:/run/host
+      options: --privileged -it
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: De-bloat stock image
+        run: |
+          rm -r /run/host${{ runner.tool_cache }}
+
+      - name: Install needed packages
+        run: apt update && apt install -y dpkg-dev build-essential
+
+      - name: Build debian package
+        run: |
+          dpkg-buildpackage --no-sign -b
+          mv ../grub-theme-vanilla_*.deb ./grub-theme-vanilla.deb
+
+      - name: Calculate and Save Checksums
+        run: |
+          sha256sum grub-theme-vanilla.deb > checksums.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grub-theme-vanilla
+          path: |
+            grub-theme-vanilla.deb
+            checksums.txt
+
+      - uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
+        with:
+          token: "${{ secrets.GITHUB_TOKEN }}"
+          tag_name: "continuous"
+          prerelease: true
+          name: "Continuous Build"
+          files: |
+            grub-theme-vanilla.deb
+            checksums.txt

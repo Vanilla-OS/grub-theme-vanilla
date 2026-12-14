@@ -1,0 +1,23 @@
+#!/usr/bin/make -f
+
+PACKAGE := grub-theme-vanilla
+VERSION := $(shell dpkg-parsechangelog -S Version)
+ARCH := all
+BUILDDIR := debian/$(PACKAGE)
+THEMEDIR := $(BUILDDIR)/boot/grub/themes/vanilla
+
+build:
+	true
+
+binary: build
+	rm -rf $(BUILDDIR)
+	mkdir -p $(BUILDDIR)/DEBIAN $(THEMEDIR)
+	cp theme.txt throbber.png watermark.png unicode.pf2 $(THEMEDIR)/
+	cp debian/control $(BUILDDIR)/DEBIAN/control
+	dpkg-gencontrol -p$(PACKAGE) -P$(BUILDDIR)
+	dpkg-deb --build --root-owner-group $(BUILDDIR) ../$(PACKAGE)_$(VERSION)_$(ARCH).deb
+
+clean:
+	rm -rf $(BUILDDIR) debian/files
+
+.PHONY: build binary clean
