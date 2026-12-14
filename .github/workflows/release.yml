@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '*'
+
+jobs:
+  build-artifacts:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/vanilla-os/pico:dev
+      volumes:
+        - /proc:/proc
+        - /:/run/host
+      options: --privileged -it
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: De-bloat stock image
+        run: |
+          rm -r /run/host${{ runner.tool_cache }}
+
+      - name: Install needed packages
+        run: apt update && apt install -y dpkg-dev build-essential
+
+      - name: Build debian package
+        run: |
+          dpkg-buildpackage --no-sign -b
+          mv ../grub-theme-vanilla_*.deb ./grub-theme-vanilla.deb
+
+      - name: Calculate and Save Checksums
+        run: |
+          sha256sum grub-theme-vanilla.deb > checksums.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grub-theme-vanilla
+          path: |
+            grub-theme-vanilla.deb
+            checksums.txt
+
+  release:
+    runs-on: ubuntu-latest
+    needs: build-artifacts
+    permissions:
+      contents: write # to create and upload assets to releases
+      attestations: write # to upload assets attestation for build provenance
+      id-token: write # grant additional permission to attestation action to mint the OIDC token permission
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: grub-theme-vanilla
+          path: dist
+
+      - name: Create Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "${{ github.ref_name }}" --generate-notes dist/*.deb dist/checksums.txt
+
+      - name: Attest Release Files
+        id: attest
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-path: |
+            dist/*.deb
+            dist/checksums.txt

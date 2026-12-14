@@ -1,0 +1,11 @@
+Source: grub-theme-vanilla
+Section: admin
+Priority: optional
+Maintainer: Fangcat_Dev <fangcat_dev@outlook.com>
+Standards-Version: 4.6.2
+
+Package: grub-theme-vanilla
+Architecture: all
+Depends: grub-common
+Description: GRUB theme for Vanilla OS
+ Minimal GRUB theme for Vanilla OS
